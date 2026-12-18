@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Companion App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px #0004;
+        }
+
+        h1,
+        h2 {
+            color: #243b55;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #666;
+            margin: 12px 0;
+        }
+
+        .screen {
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            background: #2463eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1748b5;
+        }
+
+        .secondary {
+            background: #243b55;
+        }
+
+        .card {
+            background: #f1f5ff;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .card h3 {
+            color: #243b55;
+            margin-bottom: 8px;
+        }
+
+        a {
+            color: #2463eb;
+            cursor: pointer;
+        }
+
+        .logo {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- WELCOME SCREEN -->
+        <section id="welcome" class="screen">
+            <div class="logo">🚀</div>
+            <h1>Intern Companion</h1>
+            <p>Your internship journey starts here!</p>
+            <p>Manage tasks, projects, deadlines and mentor updates in one place.</p>
+
+            <button onclick="show('register')">Get Started</button>
+            <button class="secondary" onclick="show('login')">Login</button>
+        </section>
+
+        <!-- REGISTER SCREEN -->
+        <section id="register" class="screen hidden">
+            <h2>Create Account</h2>
+            <p>Join the Intern Companion platform</p>
+
+            <input id="name" placeholder="Full Name">
+            <input id="email" type="email" placeholder="Email Address">
+            <input id="password" type="password" placeholder="Password">
+
+            <select id="role">
+                <option value="intern">Intern</option>
+                <option value="mentor">Mentor</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button onclick="register()">Register</button>
+
+            <p>Already registered?
+                <a onclick="show('login')">Login</a>
+            </p>
+        </section>
+
+        <!-- LOGIN SCREEN -->
+        <section id="login" class="screen hidden">
+            <h2>Welcome Back!</h2>
+            <p>Login to your account</p>
+
+            <input id="loginEmail" type="email" placeholder="Email Address">
+            <input id="loginPassword" type="password" placeholder="Password">
+
+            <button onclick="login()">Login</button>
+
+            <p>Don't have an account?
+                <a onclick="show('register')">Register</a>
+            </p>
+        </section>
+
+        <!-- DASHBOARD SCREEN -->
+        <section id="dashboard" class="screen hidden">
+
+            <h2 id="userName">Dashboard</h2>
+            <p id="userRole"></p>
+
+            <div id="content"></div>
+
+            <button onclick="logout()">Logout</button>
+        </section>
+
+    </div>
+
+    <script>
+
+        // SCREEN NAVIGATION
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // GET REGISTERED USERS
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users') || '[]');
+        }
+
+        // REGISTER FUNCTION
+        function register() {
+
+            let name = document.getElementById('name').value.trim();
+            let email = document.getElementById('email').value.trim().toLowerCase();
+            let password = document.getElementById('password').value;
+            let role = document.getElementById('role').value;
+
+            if (!name || !email || !password) {
+                alert('Please fill all fields!');
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert('Enter a valid email address.');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters!');
+                return;
+            }
+
+            let users = getUsers();
+
+            if (users.some(user => user.email === email)) {
+                alert('Email already registered!');
+                return;
+            }
+
+            users.push({
+                name: name,
+                email: email,
+                password: password,
+                role: role
+            });
+
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert('Registration successful! Please login.');
+
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+
+            show('login');
+        }
+
+        // LOGIN FUNCTION
+        function login() {
+
+            let email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            let password = document.getElementById('loginPassword').value;
+
+            let users = getUsers();
+
+            let user = users.find(u =>
+                u.email === email && u.password === password
+            );
+
+            if (!user) {
+                alert('Invalid email or password!');
+                return;
+            }
+
+            localStorage.setItem('currentUser', JSON.stringify({
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }));
+
+            document.getElementById('loginPassword').value = '';
+
+            dashboard(user);
+        }
+
+        // ROLE BASED DASHBOARD
+        function dashboard(user) {
+
+            show('dashboard');
+
+            document.getElementById('userName').innerText =
+                'Welcome, ' + user.name;
+
+            document.getElementById('userRole').innerText =
+                'Role: ' + user.role.toUpperCase();
+
+            let content = document.getElementById('content');
+
+            if (user.role === 'intern') {
+
+                content.innerHTML = `
+            <div class="card">
+                <h3>🎓 Intern Dashboard</h3>
+                <p>Welcome to your internship workspace.</p>
+            </div>
+
+            <div class="card">
+                <h3>📋 My Tasks</h3>
+                <p>View and complete your assigned tasks.</p>
+            </div>
+
+            <div class="card">
+                <h3>📁 Projects</h3>
+                <p>View project requirements and progress.</p>
+            </div>
+
+            <div class="card">
+                <h3>📅 Deadlines</h3>
+                <p>Stay updated with upcoming deadlines.</p>
+            </div>
+
+            <div class="card">
+                <h3>📢 Announcements</h3>
+                <p>Receive updates from your mentor.</p>
+            </div>
+        `;
+
+            } else if (user.role === 'mentor') {
+
+                content.innerHTML = `
+            <div class="card">
+                <h3>👨‍🏫 Mentor Dashboard</h3>
+                <p>Manage and guide your interns.</p>
+            </div>
+
+            <div class="card">
+                <h3>👥 Intern Management</h3>
+                <p>Monitor intern activities and progress.</p>
+            </div>
+
+            <div class="card">
+                <h3>📝 Submission Review</h3>
+                <p>Review assignments and provide feedback.</p>
+            </div>
+
+            <div class="card">
+                <h3>📋 Task Management</h3>
+                <p>Assign tasks and monitor deadlines.</p>
+            </div>
+
+            <div class="card">
+                <h3>📢 Announcements</h3>
+                <p>Share important information with interns.</p>
+            </div>
+        `;
+
+            } else if (user.role === 'admin') {
+
+                content.innerHTML = `
+            <div class="card">
+                <h3>⚙️ Admin Dashboard</h3>
+                <p>Manage the complete internship platform.</p>
+            </div>
+
+            <div class="card">
+                <h3>👥 User Management</h3>
+                <p>View registered interns and mentors.</p>
+                <p>Total Users: ${getUsers().length}</p>
+            </div>
+
+            <div class="card">
+                <h3>📊 System Overview</h3>
+                <p>Monitor platform activities.</p>
+            </div>
+
+            <div class="card">
+                <h3>🔐 Role Management</h3>
+                <p>Manage user roles and access.</p>
+            </div>
+        `;
+            }
+        }
+
+        // LOGOUT FUNCTION
+        function logout() {
+
+            localStorage.removeItem('currentUser');
+
+            alert('Logged out successfully!');
+
+            show('welcome');
+        }
+
+        // RESTORE SESSION
+        let savedUser = JSON.parse(
+            localStorage.getItem('currentUser') || 'null'
+        );
+
+        if (savedUser) {
+            let registeredUser = getUsers().find(
+                user => user.email === savedUser.email &&
+                    user.role === savedUser.role
+            );
+
+            if (registeredUser) {
+                dashboard(registeredUser);
+            } else {
+                localStorage.removeItem('currentUser');
+                show('welcome');
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
